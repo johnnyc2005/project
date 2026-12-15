@@ -21,7 +21,7 @@ def get_json(url, params):
      return response.json()
 
 def find_city(name, state):
-    params = {"name": name, "count": 10, "countryCode": "US"}
+    params = {"name": name, "count": 100, "countryCode": "US"}
     results = get_json(GEOCODING_URL, params).get("results", [])
     for place in results:
         if place.get("admin1") == state:
