@@ -4,7 +4,6 @@ and saves data to data/raw/.
 '''
 import json
 import os
-
 import requests
 
 #
