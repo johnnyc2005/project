@@ -1,12 +1,19 @@
+'''tables.py — turn the raw weather JSON into clean pandas tables.'''
 import pandas as pd
 
-WINTER_MONTHS = [12, 1, 2]
-SNOW_DAY_INCHES = 1.0
-COLUMN_NAMES = {"time": "date", "temperature_2m_max": "high_f", "temperature_2m_min": "low_f", "snowfall_sum": "snow_in", "precipitation_sum": "precip_in"}
+WMONTHS = [12, 1, 2]
+SNOWDAY = 1.0
+COLN = {
+    "time": "date",
+    "temperature_2m_max": "high_f",
+    "temperature_2m_min": "low_f",
+    "snowfall_sum": "snow_in",
+    "precipitation_sum": "precip_in",
+}
 
 
 def weather_to_frame(weather, city):
-    frame = pd.DataFrame(weather["daily"]).rename(columns=COLUMN_NAMES)
+    frame = pd.DataFrame(weather["daily"]).rename(columns=COLN)
     frame["date"] = pd.to_datetime(frame["date"])
     frame["snow_in"] = (frame["snow_in"] / 2.54).round(2)      # cm -> inches
     frame["precip_in"] = (frame["precip_in"] / 25.4).round(2)  # mm -> inches
@@ -23,7 +30,7 @@ def clean(daily):
 
 
 def add_season(daily):
-    winter = daily[daily["date"].dt.month.isin(WINTER_MONTHS)].copy()
+    winter = daily[daily["date"].dt.month.isin(WMONTHS)].copy()
     year = winter["date"].dt.year
     start = year.where(winter["date"].dt.month == 12, year - 1)
     winter["season"] = start.astype(str) + "-" + (start + 1).astype(str).str[-2:]
@@ -31,8 +38,7 @@ def add_season(daily):
 
 
 def classify_day(row):
-    """What kind of winter day it was."""
-    if row["snow_in"] >= SNOW_DAY_INCHES:
+    if row["snow_in"] >= SNOWDAY:
         return "Snow day"
     if row["high_f"] < 20:
         return "Bitter cold"
@@ -51,3 +57,13 @@ def summarise_winters(daily):
         avg_high_f=("high_f", "mean"),
         avg_low_f=("low_f", "mean"),
     ).round(1)
+
+
+def average_winter(summary):
+    columns = ["total_snow_in", "snow_days", "freezing_days", "avg_high_f", "avg_low_f"]
+    return (summary.groupby("city", as_index=False)[columns].mean().round(1)
+                   .sort_values("total_snow_in", ascending=False))
+
+
+def snow_table(summary):
+    return summary.pivot(index="season", columns="city", values="total_snow_in")
