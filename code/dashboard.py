@@ -36,18 +36,20 @@ def make_violin(daily, order):
     return fig
 
 
-st.set_page_config(page_title="Snow Belt vs. the City", layout="wide")
-st.title("Snow Belt vs. the City")
-st.caption("Winters (Dec-Feb) from 2015-16 to 2025-26. Data from Open-Meteo.")
+st.set_page_config(
+    page_title="How Bad are Syracuse Winters (Compared to NY state)?",
+    layout="wide")
+st.title("How Bad are Syracuse Winters (Compared to NY state)?")
+st.caption("11 years of New York State winter climate data to compare winters. "
+           "(Data from Open-Meteo)")
 
 daily, summary = load_data()
 typical = average_winter(summary)
 
-cities = list(typical["city"])
-picked = st.multiselect("Cities", cities, default=cities)
-if len(picked) == 0:
-    st.warning("Pick at least one city.")
-    st.stop()
+# Syracuse is always shown; the user picks which cities to compare it with
+others = [city for city in typical["city"] if city != "Syracuse"]
+compare = st.multiselect("Compare Syracuse with", others, default=others)
+picked = ["Syracuse"] + compare
 
 typ = typical[typical["city"].isin(picked)]
 summ = summary[summary["city"].isin(picked)]
@@ -60,9 +62,8 @@ for col, row in zip(cols, typ.itertuples()):
     col.caption(f"{row.snow_days:.0f} snow days, "
                 f"{row.freezing_days:.0f} days below freezing")
 
-others = [city for city in picked if city != "Syracuse"]
-if "Syracuse" in picked and len(others) == 1:
-    other = others[0]
+if len(compare) == 1:
+    other = compare[0]
     syr = typical[typical["city"] == "Syracuse"]["total_snow_in"].iloc[0]
     oth = typical[typical["city"] == other]["total_snow_in"].iloc[0]
     st.info(f"Syracuse gets {syr / oth:.1f} times as much snow as {other}.")
@@ -77,9 +78,12 @@ with tab1:
                       title="Total snow each winter")
         st.plotly_chart(fig)
     with right:
-        st.write("Average snow per winter (inches)")
-        bars = typ.assign(color=typ["city"].map(COLORS))
-        st.bar_chart(bars, x="city", y="total_snow_in", color="color")
+        fig = px.bar(typ, x="city", y="total_snow_in", color="city",
+                     color_discrete_map=COLORS,
+                     labels={"total_snow_in": "Snow (inches)", "city": ""},
+                     title="Average snow per winter")
+        fig.update_layout(showlegend=False)
+        st.plotly_chart(fig)
 
 with tab2:
     st.pyplot(make_violin(days, list(typ["city"])))
