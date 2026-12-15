@@ -1,22 +1,16 @@
 
 # How Bad Are Syracuse Winters (Compared to NY State)?
 
-Syracuse is known for brutal winters, but how much worse is it really than the rest
-of New York? This project is a data pipeline that answers that with 11 winters of
-daily weather (2015-16 to 2025-26) for Syracuse, Buffalo, Monticello, Montauk and
-New York City. It pulls the data from the Open-Meteo API, keeps December to February,
-converts snow and rain to inches, labels each winter, and summarises every city's
-winters: total snow, snow days, days below freezing and average temperatures. The
-results are saved as CSV files and shown in a Streamlit dashboard where Syracuse is
-always on screen and you choose which cities to compare it with. It's aimed at
-students (and their parents) trying to decide whether they're ready for a Syracuse
-winter.
 Syracuse is sterotypically known for its intense winter season, and as an upperclassman 
 at Syracuse University I understand this very well. But is Syracuse's weather actually 
 statistically more severe in the winter compared to other places in New York State? I 
 created this data pipeline project to answer this with 11 winters of New York State 
 weather, looking at Syracuse, Buffalo, Monticello, Montauk, and New York City. Using the
-months of December to Feburary and an Open-Meteo API call, the results are converted from JSON to CSV and then 
+months of December to Feburary and an Open-Meteo API call, the results are converted from 
+JSON to CSV and then displayed in a Streamlit dashboard. It's aimed at people who aren't 
+sure of how Syracuse's winters truly are and want a point of reference to other places
+in the state.
+
 ## How to install and run
 
 Open the repository in the IST356 dev container or GitHub Codespaces, open a
