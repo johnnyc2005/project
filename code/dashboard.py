@@ -12,11 +12,11 @@ from tables import average_winter, snow_table
 
 WODIR = "data/processed"
 COLORS = {
-    "New York City": "#003087",
-    "Syracuse": "#f76900",
-    "Buffalo": "#C60C30",
-    "Monticello": "#2e6f40",
-    "Montauk": "#bb927a",
+    "New York City": "#257de0",
+    "Syracuse": "#f47230",
+    "Buffalo": "#00b894",
+    "Monticello": "#f2a600",
+    "Montauk": "#ee7fac",
 }
 
 
@@ -30,7 +30,7 @@ def load_data():
 def make_violin(daily, order):
     fig, ax = plt.subplots(figsize=(11, 4))
     sns.violinplot(data=daily, x="city", y="low_f", order=order, ax=ax, cut=0)
-    ax.set_title("Overnight lows on winter days")
+    ax.set_title("Distribution of winter temperatures")
     ax.set_xlabel("")
     ax.set_ylabel("Overnight low (F)")
     return fig
@@ -60,10 +60,12 @@ for col, row in zip(cols, typ.itertuples()):
     col.caption(f"{row.snow_days:.0f} snow days, "
                 f"{row.freezing_days:.0f} days below freezing")
 
-if "Syracuse" in picked and "New York City" in picked:
+others = [city for city in picked if city != "Syracuse"]
+if "Syracuse" in picked and len(others) == 1:
+    other = others[0]
     syr = typical[typical["city"] == "Syracuse"]["total_snow_in"].iloc[0]
-    nyc = typical[typical["city"] == "New York City"]["total_snow_in"].iloc[0]
-    st.info(f"Syracuse gets {syr / nyc:.1f} times as much snow as New York City.")
+    oth = typical[typical["city"] == other]["total_snow_in"].iloc[0]
+    st.info(f"Syracuse gets {syr / oth:.1f} times as much snow as {other}.")
 
 tab1, tab2, tab3 = st.tabs(["Snowfall", "Temperatures", "Data"])
 
@@ -76,7 +78,8 @@ with tab1:
         st.plotly_chart(fig)
     with right:
         st.write("Average snow per winter (inches)")
-        st.bar_chart(typ, x="city", y="total_snow_in")
+        bars = typ.assign(color=typ["city"].map(COLORS))
+        st.bar_chart(bars, x="city", y="total_snow_in", color="color")
 
 with tab2:
     st.pyplot(make_violin(days, list(typ["city"])))
